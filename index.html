@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { min-height:100vh; display:flex; justify-content:center; align-items:center; background:#030303; }
+
+  /* Layout is 612 x 549; --u equals 1px of the original and scales with the screen */
+  .page {
+    --u: min(100vw / 612, 100vh / 549);
+    position:relative; width:calc(612 * var(--u)); height:calc(549 * var(--u));
+  }
+  .a {
+    position:absolute;
+    left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+    width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+    line-height:calc(var(--h) * var(--u));
+  }
+  img.a { object-fit:contain; color:#c00; }
+
+  /* Image sizes: raise a number to make it bigger, lower it to make it smaller */
+  .logo    { transform:translate(calc(10 * var(--u)), calc(22 * var(--u))) scale(6.5); }
+  body     { overflow:hidden; }
+  .skull   { transform:scale(1.4); }
+  .counter { transform:scale(1); }
+  .text { font-family:"Courier New", Courier, monospace; white-space:pre; text-align:center; }
+  .duration { color:#b00000; font-size:calc(25.2 * var(--u)); }
+  .visits { color:#6e0000; font-size:calc(12 * var(--u)); }
+
+  /* CRT scanlines */
+  body::after {
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 4px);
+  }
+
+  /* Retro play button */
+  .play {
+    background:#c0c0c0; color:#000; cursor:pointer; padding:0;
+    font-family:"MS Sans Serif", Tahoma, sans-serif; font-size:calc(9 * var(--u));
+    line-height:1; border:solid; border-width:calc(1.5 * var(--u));
+    border-color:#fff #000 #000 #fff;
+    box-shadow:inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  }
+  .play:active {
+    border-color:#000 #fff #fff #000;
+    box-shadow:inset 1px 1px 0 #808080;
+    padding:2px 0 0 2px;
+  }
+  .volume { margin:0; accent-color:#b00000; cursor:pointer; }
+</style>
+</head>
+<body>
+<main class="page">
+  <img class="a logo" src="https://i.imgur.com/7RTnQjn.png" alt="The Last" style="--x:216;--y:36;--w:200;--h:163">
+  <img class="a skull" src="https://i.imgur.com/UsMay6B.png" alt="caveira" style="--x:96;--y:189;--w:57;--h:57">
+  <img class="a skull" src="https://i.imgur.com/NpkeTgO.png" alt="caveira" style="--x:472;--y:188;--w:57;--h:57">
+  <div class="a text duration" style="--x:171;--y:229;--w:302;--h:30">Duração :  43:25</div>
+  <button class="a play" id="play" type="button" style="--x:295;--y:269;--w:52;--h:17">Play</button>
+  <input class="a volume" id="volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume" style="--x:271;--y:292;--w:100;--h:16">
+  <audio id="song" preload="auto" src="https://www.image2url.com/r2/default/audio/1796360885919-53eab8ea-e667-4d3c-8cd9-3c07b8359f68.mp3"></audio>
+  <div class="a text visits" style="--x:209;--y:336;--w:70;--h:18">Você é o</div>
+  <img class="a counter" src="https://i.imgur.com/xbXcSsn.png" alt="0003" style="--x:280;--y:333;--w:80;--h:21">
+  <div class="a text visits" style="--x:361;--y:336;--w:72;--h:18">visitante</div>
+</main>
+<script>
+  const song = document.getElementById('song');
+  const play = document.getElementById('play');
+  const volume = document.getElementById('volume');
+
+  song.volume = volume.value;
+  volume.addEventListener('input', () => song.volume = volume.value);
+
+  play.addEventListener('click', () => {
+    if (song.paused) song.play().catch(err => console.error('Audio failed:', err));
+    else song.pause();
+  });
+  song.addEventListener('play',  () => play.textContent = 'Pause');
+  song.addEventListener('pause', () => play.textContent = 'Play');
+</script>
+</body>
+</html>
